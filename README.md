@@ -1,6 +1,6 @@
 # Sistema de Gerenciamento de Pedidos para Restaurante
 
-Aplicação full-stack para gerenciamento de cardápio, usuários (com perfis `GERENTE`, `ATENDENTE` e `COZINHEIRO`) e fluxo de pedidos, construída com Node.js, Express, MySQL e React (Vite).
+Aplicação para gerenciamento de cardápio, usuários (com perfis `GERENTE`, `ATENDENTE` e `COZINHEIRO`) e fluxo de pedidos, construída com Node.js, Express, MySQL e React (Vite).
 
 ## Perfis e permissões
 
@@ -48,7 +48,7 @@ Alternativa ao Docker, útil para editar o código. Neste modo é preciso instal
 
 ### 1. Clonar o projeto
 
-    git clone <URL_DO_REPOSITORIO>
+    git clone https://github.com/Mateusvct1/sistema-pedidos-restaurante.git
     cd restaurante-pedidos
 
 ### 2. Criar o banco de dados
