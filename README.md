@@ -36,13 +36,15 @@ Quando terminar de subir, acesse `http://localhost:5173` (login: `gerente@restau
 - Para parar: `Ctrl+C` (ou `docker compose down`). Para subir de novo, sem reconstruir: `docker compose up`.
 - As portas 3001 e 5173 precisam estar livres (feche o `npm run dev`, se estiver rodando).
 
-## O que deve ser instalado
+## Rodar sem Docker (modo desenvolvimento)
+
+Alternativa ao Docker, útil para editar o código. Neste modo é preciso instalar:
 
 - Git
 - Node.js (versão LTS, incluindo `npm`)
 - MySQL Server em execução
 
-## Como rodar
+### Passo a passo (sem Docker)
 
 ### 1. Clonar o projeto
 
