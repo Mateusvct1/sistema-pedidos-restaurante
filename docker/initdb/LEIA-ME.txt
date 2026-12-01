@@ -1,0 +1,12 @@
+Esta pasta alimenta o banco do Docker (so na primeira vez que ele e criado).
+
+- 01-schema.sql e 02-seed.sql: banco vazio com o gerente e 4 produtos.
+- Para usar os SEUS dados (usuarios, produtos, pedidos), copie para ca o arquivo
+  gerado no Linux (mysqldump) com este nome exato:
+
+      99-banco_completo.sql
+
+  Ele roda por ultimo e substitui as tabelas pelos seus dados.
+- Se o banco ja foi criado antes e voce trocou os arquivos, recrie do zero:
+      docker compose down -v
+      docker compose up --build
