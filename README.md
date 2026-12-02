@@ -1,6 +1,6 @@
 # Sistema de Gerenciamento de Pedidos para Restaurante
 
-Projeto da disciplina PEX0162 - Engenharia de Software (UFERSA, Campus Pau dos Ferros), 2026.
+DISCIPLINA - Engenharia de Software (UFERSA, Campus Pau dos Ferros), 2026.
 
 ## 1. Objetivo do sistema
 
@@ -103,7 +103,6 @@ O protótipo navegável é o próprio sistema funcionando (MVP). Para navegar ne
 
 - Mateus Victor da Cunha Tomás: desenvolvimento, testes e documentação
 
-<!-- PREENCHER: demais integrantes, conforme combinado com a professora -->
 
 ## 9. Status atual do desenvolvimento
 
