@@ -74,8 +74,6 @@ O restaurante registra os pedidos em papel ou depende da memória dos funcionár
 
 ## 6. Instruções de execução
 
-### Com Docker
-
 Precisa só do **Docker Desktop**. Não precisa instalar Node nem MySQL.
 
     git clone https://github.com/Mateusvct1/sistema-pedidos-restaurante.git
@@ -90,7 +88,7 @@ Quando terminar de subir, acesse `http://localhost:5173`. A API fica em `http://
 - As portas 3001 e 5173 precisam estar livres.
 - A senha do banco e o `JWT_SECRET` do `docker-compose.yml` são valores de desenvolvimento, para demonstração.
 
-### Primeiro acesso
+**Primeiro acesso**
 
 - E-mail: `gerente@restaurante.com`
 - Senha: `123456`
