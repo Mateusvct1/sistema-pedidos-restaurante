@@ -97,7 +97,7 @@ Troque a senha em **Meu perfil** após entrar. Com o gerente, crie usuários ate
 
 ## 7. Link do protótipo
 
-PREENCHER_LINK_DO_PROTOTIPO
+O protótipo navegável é o próprio sistema funcionando (MVP). Para navegar nele, siga as instruções de execução da seção 6: [https://github.com/Mateusvct1/sistema-pedidos-restaurante](https://github.com/Mateusvct1/sistema-pedidos-restaurante).
 
 ## 8. Integrantes da equipe
 
