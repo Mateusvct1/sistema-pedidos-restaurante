@@ -74,26 +74,34 @@ O restaurante registra os pedidos em papel ou depende da memória dos funcionár
 
 ## 6. Instruções de execução
 
-Precisa só do **Docker Desktop**. Não precisa instalar Node nem MySQL.
+Precisa só do **Docker**. Não precisa instalar Node nem MySQL.
 
     git clone https://github.com/Mateusvct1/sistema-pedidos-restaurante.git
     cd sistema-pedidos-restaurante
     docker compose up --build
 
-Quando terminar de subir, acesse `http://localhost:5173`. A API fica em `http://localhost:3001`.
+Após subir os containers, a aplicação estará disponível nos seguintes endereços:
+- **Front-end:** `http://localhost:5173`
+- **API:** `http://localhost:3001`
 
-- Na primeira vez o banco é criado com os arquivos da pasta `docker/initdb` (gerente e produtos de exemplo). Para usar um banco com dados próprios, copie o dump para `docker/initdb/99-banco_completo.sql` antes do primeiro `docker compose up` (veja `docker/initdb/LEIA-ME.txt`).
-- Os dados ficam guardados entre uma execução e outra. Para apagar tudo e recriar o banco: `docker compose down -v`.
-- Para parar: `Ctrl+C` (ou `docker compose down`). Para subir de novo, sem reconstruir: `docker compose up`.
-- As portas 3001 e 5173 precisam estar livres.
-- A senha do banco e o `JWT_SECRET` do `docker-compose.yml` são valores de desenvolvimento, para demonstração.
+*(Certifique-se de que as portas `3001` e `5173` estejam livres antes de executar.)*
+
+**Comandos úteis:**
+- **Parar a execução:** `Ctrl + C` ou `docker compose down`
+- **Subir novamente (sem rebuild):** `docker compose up`
+- **Resetar o banco de dados:** `docker compose down -v` (apaga os volumes e recria o banco do zero na próxima execução)
+
+**Sobre o banco de dados:**
+Na primeira execução, o MySQL é populado automaticamente com os scripts da pasta `docker/initdb` (criando o usuário gerente e alguns produtos de exemplo). Os dados ficam salvos entre as execuções. Caso queira subir com um banco próprio, basta colocar o seu arquivo `.sql` como `docker/initdb/99-banco_completo.sql` antes do primeiro `docker compose up` (mais detalhes em `docker/initdb/LEIA-ME.txt`).
+
+> **Nota:** A senha do banco e o `JWT_SECRET` definidos no `docker-compose.yml` são configurações padrão apenas para ambiente de desenvolvimento e demonstração.
 
 **Primeiro acesso**
 
 - E-mail: `gerente@restaurante.com`
 - Senha: `123456`
 
-Troque a senha em **Meu perfil** após entrar. Com o gerente, crie usuários atendente e cozinheiro na aba **Usuários**.
+Recomenda-seque troque a senha em **Meu perfil** após entrar. Com o gerente, crie usuários atendente e cozinheiro na aba **Usuários**.
 
 ## 7. Link do protótipo
 
@@ -103,9 +111,84 @@ O protótipo navegável é o próprio sistema funcionando (MVP). Para navegar ne
 
 - Mateus Victor da Cunha Tomás: desenvolvimento, testes e documentação
 
-
 ## 9. Status atual do desenvolvimento
 
 MVP funcional. Estão implementados: login por perfil, gestão de produtos e usuários, cardápio público, registro, edição e cancelamento de pedidos, fluxo de status entre salão e cozinha, comandas por mesa, finalizar dia e histórico para o gerente.
 
 Fora do escopo desta versão (conforme o documento de requisitos): pagamento online, controle de estoque, emissão de nota fiscal e aplicativo móvel nativo. Os testes realizados até agora foram manuais (navegador, API e conferência no banco); não há suíte de testes automatizados.
+
+---
+
+## 10. Arquitetura Mínima
+
+### Visão Geral e Fluxo Básico
+
+Aplicação web em três camadas: **Front-end** (React na porta `5173`), **API** (Node.js com Express na porta `3001`) e **Banco de Dados** (MySQL 8).
+
+    [Navegador / React (5173)] --(HTTP + Token JWT)--> [API Express (3001)] --(mysql2)--> [MySQL 8]
+
+**Fluxo básico de funcionamento (ex: criação de pedido):**
+1. O atendente informa a mesa e os itens na interface React.
+2. O front-end envia uma requisição `POST /api/pedidos` com o token JWT no cabeçalho.
+3. As rotas e middlewares validam o token e verificam se o perfil possui permissão (`ATENDENTE`). Caso contrário, a API retorna erro `403`.
+4. O *controller* repassa os dados ao *service*, que executa a transação no MySQL (gera o número do dia, grava o pedido com status `RECEBIDO` e insere os itens).
+5. A API devolve o pedido criado em JSON e a interface atualiza a lista do salão e da cozinha.
+
+### Responsabilidades dos Principais Componentes
+
+**Back-End**
+
+| Componente | Responsabilidade |
+|---|---|
+| `server.js` | Inicia a aplicação, aplica segurança (*helmet*, *CORS*, limite de tentativas de login) e registra as rotas |
+| `routes/` | Define cada *endpoint* e quais perfis podem acessá-lo |
+| `middlewares/` | `autenticar` valida o token JWT e `autorizarPerfis` libera apenas os perfis permitidos |
+| `controllers/` | Lê a requisição HTTP, chama o *service* correspondente e devolve a resposta com o código de status |
+| `services/` | Regras de negócio e acesso ao banco (validações, transações, transições de status e arquivamento) |
+| `config/db.js` | *Pool* de conexões com o MySQL |
+
+**Front-End**
+
+| Componente | Responsabilidade |
+|---|---|
+| `App.jsx` | Guarda a sessão do usuário e exibe as abas conforme o perfil logado |
+| `models/` | Classes de domínio (`Usuario`, `Pedido`, `Produto`, `ItemPedido`) com cálculos e permissões |
+| `services/api.js` | Monta as requisições HTTP, envia o token e trata os erros |
+| `components/` | Uma tela por funcionalidade (cardápio, login, pedidos, comandas, cozinha, produtos, usuários, histórico) |
+
+### Modelo de Dados
+
+O banco relacional possui quatro tabelas principais: `Usuario`, `Pedido`, `ItemPedido` e `Produto`.
+- Um `Usuario` registra vários `Pedido` (1:N).
+- Um `Pedido` contém vários `ItemPedido` (1:N), e cada item está ligado a um `Produto`.
+- A coluna `arquivado_em` na tabela `Pedido` marca os pedidos arquivados ao executar **Finalizar dia**.
+
+---
+
+## 11. Backlog Atualizado
+
+**Prioridade:** Alta, Média ou Baixa.  
+**Status:** Implementado, Parcialmente implementado ou Não implementado.
+
+| ID | História de usuário | Prioridade | Status |
+|---|---|---|---|
+| US01 | Como atendente, quero registrar o pedido de uma mesa com seus itens, para que a cozinha saiba o que preparar. | Alta | Implementado |
+| US02 | Como cozinheiro, quero ver os pedidos e marcá-los como "em preparo" e "pronto". | Alta | Implementado |
+| US03 | Como atendente, quero marcar o pedido pronto como "entregue". | Alta | Implementado |
+| US04 | Como funcionário, quero entrar com e-mail e senha, para acessar só o que o meu perfil permite. | Alta | Implementado |
+| US05 | Como cliente, quero ver o cardápio sem fazer login. | Alta | Implementado |
+| US06 | Como gerente, quero cadastrar, editar, excluir e ativar/desativar produtos. | Alta | Implementado |
+| US07 | Como gerente, quero cadastrar, editar e desativar usuários. | Alta | Implementado |
+| US08 | Como atendente, quero editar os itens e cancelar pedidos que ainda não foram entregues. | Média | Implementado |
+| US09 | Como atendente, quero ver as comandas por mesa, com total, e fechar a comanda quando a mesa pagar. | Média | Implementado |
+| US10 | Como equipe, queremos um número do dia (1, 2, 3...) em cada pedido. | Média | Implementado |
+| US11 | Como gerente, quero finalizar o dia, arquivando os pedidos entregues. | Média | Implementado |
+| US12 | Como gerente, quero consultar o histórico dos dias finalizados, com quantidade de pedidos e total vendido. | Média | Implementado |
+| US13 | Como equipe, queremos que as telas se atualizem sozinhas a cada 5 segundos. | Média | Implementado |
+| US14 | Como usuário, quero trocar a minha senha em "Meu perfil". | Média | Implementado |
+| US15 | Como desenvolvedor, quero testes automatizados. | Baixa | Não implementado |
+| US16 | Como usuário, quero uma revisão de acessibilidade (teclado, contraste, leitores de tela). | Baixa | Não implementado |
+| US17 | Como cliente, quero pagar pelo sistema (Pix ou cartão). | Baixa | Não implementado (fora do escopo) |
+| US18 | Como gerente, quero controlar o estoque. | Baixa | Não implementado (fora do escopo) |
+| US19 | Como gerente, quero emitir nota fiscal pelo sistema. | Baixa | Não implementado (fora do escopo) |
+| US20 | Como atendente, quero um aplicativo móvel nativo. | Baixa | Não implementado (fora do escopo) |
